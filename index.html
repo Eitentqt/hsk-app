@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>HSK1</title><style>body{font-family:Arial;background:#f0f2f5;padding:20px;max-width:450px;margin:auto;}
+.nav{display:flex;justify-content:space-between;background:white;padding:15px;border-radius:10px;margin-bottom:20px;box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+.btn{background:#3498db;color:white;border:none;padding:12px 20px;border-radius:25px;cursor:pointer;font-weight:bold;margin:5px;box-shadow:0 2px 8px rgba(52,152,219,0.3);}
+.btn:hover{background:#2980b9;transform:translateY(-2px);}
+h1{font-size:24px;text-align:center;margin:20px 0;color:#34495e;}
+.lesson{text-align:center;background:white;padding:20px;border-radius:15px;margin:10px 0;box-shadow:0 4px 12px rgba(0,0,0,0.1);}
+#pinyin{font-size:20px;color:#e74c3c;font-weight:bold;}
+#meaning{color:#7f8c8d;font-size:14px;}
+.bigchar{font-size:80px;font-family:serif;text-align:center;margin:20px 0;color:#2c3e50;}
+.writer{width:320px;height:320px;margin:20px auto;border:3px solid #3498db;border-radius:15px;background:white;box-shadow:0 6px 25px rgba(52,152,219,0.3);}
+.btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;}
+body.guide-on .nav,body.guide-on h1,body.guide-on .lesson,body.guide-on .bigchar,body.guide-on .writer,body.guide-on .btns{border:4px solid #e74c3c;box-shadow:0 0 25px rgba(231,76,60,0.7);animation:glow 1.5s infinite;}
+@keyframes glow{50%{box-shadow:0 0 40px rgba(231,76,60,1);}}
+body.guide-on [data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:110%;left:50%;transform:translateX(-50%);background:#e74c3c;color:white;padding:12px;border-radius:8px;font-size:13px;z-index:100;box-shadow:0 4px 15px rgba(0,0,0,0.3);}
+body.guide-on [data-tip]:hover::before{content:"";position:absolute;bottom:100%;left:50%;transform:translateX(-50%) rotate(45deg);width:15px;height:15px;background:#e74c3c;}</style></head>
+<body>
+<div class="nav" data-tip="Навигация: главная + прогресс">
+<button class="btn" onclick="home()">← На главную</button>
+<span>HSK 1 | <span id="prog">0/61</span> ПРОГРЕСС</span></div>
+<h1 data-tip="НАПИСАНИЕ иероглифов">НАПИСАНИЕ</h1>
+<div class="lesson" data-tip="Урок: КЕ 课 + пиньинь + перевод" id="lesson">
+<div id="title">КЕ 课</div><br>
+<span id="py">wǒ</span><br><span id="tr">я</span></div>
+<div class="bigchar" data-tip="Иероглиф урока" id="char">我</div>
+<canvas id="draw" class="writer" data-tip="Рисуйте по пунктиру пальцем/мышью" width=300 height=300></canvas>
+<div class="btns" data-tip="Кнопки управления">
+<button class="btn" id="check">Проверить</button>
+<button class="btn" onclick="anim()">Повторить</button>
+<button class="btn" onclick="next()">Следующий</button>
+<button class="btn" id="guide">Инструкция</button></div>
+
+<script>
+c=document.getElementById('draw');ctx=c.getContext('2d');dr=false;
+const data=[{t:'КЕ 课',ch:'我',py:'wǒ',tr:'я'},{t:'НИ 课',ch:'你',py:'nǐ',tr:'ты'},{t:'ТА 课',ch:'他',py:'tā',tr:'он'},{t:'ХАО 课',ch:'好',py:'hǎo',tr:'хорошо'}];i=0;
+c.onmousedown=()=>dr=true;c.onmouseup=()=>dr=false;c.onmousemove=e=>{if(dr){r=c.getBoundingClientRect();x=e.clientX-r.left;y=e.clientY-r.top;ctx.lineWidth=25;ctx.lineCap='round';ctx.strokeStyle='#3498db';ctx.lineTo(x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);}};
+function clr(){ctx.clearRect(0,0,300,300);ctx.strokeStyle='#bdc3c7';ctx.lineWidth=3;ctx.setLineDash([8,8]);[[55,155,245,155],[105,105,105,245],[155,125,225,125]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(l[2],l[3]);ctx.stroke()});ctx.setLineDash([]);}
+function anim(){clr();setTimeout(()=>{ctx.strokeStyle='#e74c3c';ctx.lineWidth=28;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(55,155);ctx.lineTo(245,155);ctx.stroke()},0);setTimeout(()=>{ctx.beginPath();ctx.moveTo(105,105);ctx.lineTo(105,245);ctx.stroke()},400);setTimeout(()=>{ctx.beginPath();ctx.moveTo(155,125);ctx.lineTo(225,125);ctx.stroke()},800);}
+document.getElementById('check').onclick=()=>{img=ctx.getImageData(0,0,300,300).data;p=0;for(j=0;j<img.length;j+=4)if(img[j]<150&&img[j+2]>100)p++;s=(p/(300*300))*100;alert('Покрытие: '+Math.round(s)+'%'+(s>12?' ✅':' 🔄'));clr();};
+function next(){i=(i+1)%4;document.getElementById('char').innerText=data[i].ch;document.getElementById('py').innerText=data[i].py;document.getElementById('tr').innerText=data[i].tr;document.getElementById('title').innerText=data[i].t;document.getElementById('prog').innerText=i+'/61';clr();anim();}
+document.getElementById('guide').onclick=()=>{document.body.classList.toggle('guide-on');this.innerText=document.body.classList.contains('guide-on')?'Скрыть':'Инструкция';this.style.background=document.body.classList.contains('guide-on')?'#27ae60':'#3498db';};
+function home(){alert('Главная');}
+clr();anim();
+</script></body></html>
